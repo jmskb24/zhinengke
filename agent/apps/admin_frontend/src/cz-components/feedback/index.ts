@@ -1,0 +1,6 @@
+export * from './Dialog'
+export * from './Tooltip'
+export * from './Infotip'
+export { default as DocAlert } from './DocAlert/index.vue'
+export * from './Error'
+export * from './Backtop'

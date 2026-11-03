@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>云小服 · 客户咨询</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --ink: #172033;
+      --muted: #77839a;
+      --line: #e7edf5;
+      --brand: #1677ff;
+      --brand-soft: #eaf3ff;
+      --green: #17a673;
+      --shadow: 0 22px 60px rgba(30, 55, 90, .12);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 0%, rgba(22,119,255,.10), transparent 30%),
+        radial-gradient(circle at 100% 100%, rgba(23,166,115,.08), transparent 28%),
+        var(--bg);
+      font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+
+    button, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: .55; }
+
+    .page { min-height: 100vh; padding: 28px; }
+    .shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      width: min(1180px, 100%);
+      min-height: calc(100vh - 56px);
+      margin: 0 auto;
+      overflow: hidden;
+      border: 1px solid rgba(226, 233, 243, .9);
+      border-radius: 26px;
+      background: rgba(255,255,255,.78);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .chat { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; min-width: 0; background: rgba(255,255,255,.82); }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 20px; min-height: 78px; padding: 18px 26px; border-bottom: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-mark { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: linear-gradient(135deg, #1677ff, #5eacff); color: #fff; font-weight: 800; box-shadow: 0 8px 20px rgba(22,119,255,.24); }
+    .brand strong, .brand small { display: block; }
+    .brand strong { font-size: 17px; letter-spacing: .01em; }
+    .brand small { margin-top: 4px; color: var(--muted); font-size: 12px; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .online { display: inline-flex; align-items: center; gap: 7px; color: var(--green); font-size: 12px; white-space: nowrap; }
+    .online i { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px #def7ed; }
+    .icon-btn { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: #6d7a90; }
+    .icon-btn:hover { border-color: #b7d1f7; color: var(--brand); }
+
+    .sync-banner { display: flex; align-items: center; gap: 9px; padding: 11px 26px; background: #f7fbff; color: #5c7597; font-size: 12px; }
+    .sync-banner b { color: var(--brand); font-weight: 700; }
+    .sync-banner .session { margin-left: auto; overflow: hidden; max-width: 310px; color: #95a2b4; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; text-overflow: ellipsis; white-space: nowrap; }
+
+    .messages { overflow: auto; padding: 28px clamp(18px, 5vw, 66px) 22px; }
+    .welcome { max-width: 650px; margin: 5vh auto 30px; text-align: center; }
+    .welcome-icon { display: grid; place-items: center; width: 58px; height: 58px; margin: 0 auto 17px; border-radius: 18px; background: var(--brand-soft); color: var(--brand); font-size: 27px; }
+    .welcome h1 { margin: 0 0 9px; font-size: clamp(23px, 3vw, 31px); letter-spacing: -.025em; }
+    .welcome p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.75; }
+    .quick-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 25px; text-align: left; }
+    .quick { min-height: 88px; border: 1px solid var(--line); border-radius: 14px; background: #fff; padding: 13px; color: var(--ink); text-align: left; transition: .18s ease; }
+    .quick:hover { border-color: #a8caff; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(22,119,255,.09); }
+    .quick span { display: block; margin-bottom: 10px; color: var(--brand); font-size: 18px; }
+    .quick strong, .quick small { display: block; }
+    .quick strong { font-size: 13px; }
+    .quick small { margin-top: 4px; color: var(--muted); font-size: 11px; line-height: 1.45; }
+
+    .message-row { display: flex; gap: 10px; margin: 0 auto 19px; max-width: 760px; }
+    .message-row.customer { justify-content: flex-end; }
+    .avatar { display: grid; place-items: center; width: 32px; height: 32px; flex: 0 0 auto; border-radius: 11px; background: #e9f2ff; color: var(--brand); font-size: 13px; font-weight: 800; }
+    .avatar.agent { background: linear-gradient(135deg, #1677ff, #5eacff); color: #fff; }
+    .message-content { max-width: min(620px, 78%); }
+    .message-meta { margin: 0 0 5px; color: #9aa6b8; font-size: 11px; }
+    .message-row.customer .message-meta { text-align: right; }
+    .bubble { border: 1px solid var(--line); border-radius: 16px; background: #fff; padding: 12px 15px; color: #26334a; font-size: 14px; line-height: 1.72; white-space: pre-wrap; box-shadow: 0 4px 12px rgba(35, 55, 85, .035); }
+    .message-row.customer .bubble { border-color: #cfe2ff; border-bottom-right-radius: 5px; background: #eaf3ff; color: #1553a4; }
+    .message-row.agent .bubble { border-bottom-left-radius: 5px; }
+    .message-row.system { justify-content: center; }
+    .message-row.system .bubble { border: 0; border-radius: 999px; background: #f2f5f9; padding: 7px 13px; color: #8290a3; font-size: 12px; }
+    .typing { display: inline-flex; gap: 4px; align-items: center; padding: 6px 2px; }
+    .typing i { width: 6px; height: 6px; border-radius: 50%; background: #8cb9f7; animation: bounce 1.1s infinite ease-in-out; }
+    .typing i:nth-child(2) { animation-delay: .14s; }
+    .typing i:nth-child(3) { animation-delay: .28s; }
+    @keyframes bounce { 0%, 60%, 100% { transform: translateY(0); opacity: .45; } 30% { transform: translateY(-4px); opacity: 1; } }
+
+    .composer-wrap { padding: 0 clamp(18px, 5vw, 66px) 22px; }
+    .composer { border: 1px solid #d9e3f0; border-radius: 17px; background: #fff; padding: 12px 13px 9px; box-shadow: 0 8px 22px rgba(35, 55, 85, .06); }
+    .composer:focus-within { border-color: #9dc3fb; box-shadow: 0 0 0 4px rgba(22,119,255,.09); }
+    textarea { display: block; width: 100%; min-height: 54px; max-height: 150px; resize: vertical; border: 0; outline: 0; background: transparent; color: var(--ink); font-size: 14px; line-height: 1.6; }
+    textarea::placeholder { color: #aab5c5; }
+    .composer-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: #a2adbc; font-size: 11px; }
+    .composer-actions { display: flex; align-items: center; gap: 8px; }
+    .transfer { min-height: 34px; border: 1px solid #dce7f5; border-radius: 9px; background: #fff; color: #57708f; padding: 0 11px; font-size: 12px; }
+    .transfer:hover { border-color: #a8caff; color: var(--brand); }
+    .send { display: grid; place-items: center; min-width: 74px; min-height: 34px; border: 0; border-radius: 9px; background: var(--brand); color: #fff; font-size: 12px; font-weight: 700; }
+    .send:hover { background: #0b64e8; }
+    .error { margin: 10px 0 0; border-radius: 9px; background: #fff3f1; padding: 9px 11px; color: #b34b3b; font-size: 12px; }
+
+    .side { border-left: 1px solid var(--line); background: rgba(249,251,254,.92); padding: 24px 20px; }
+    .side h2 { margin: 0; font-size: 15px; }
+    .side-sub { margin: 5px 0 22px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .status-card, .side-card { border: 1px solid var(--line); border-radius: 15px; background: #fff; padding: 14px; }
+    .status-card { display: flex; align-items: center; gap: 10px; }
+    .status-card strong, .status-card small { display: block; }
+    .status-card strong { font-size: 13px; }
+    .status-card small { margin-top: 4px; color: var(--muted); font-size: 11px; }
+    .status-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 5px #e1f7ee; }
+    .side-card { margin-top: 12px; }
+    .side-card h3 { margin: 0 0 8px; font-size: 13px; }
+    .side-card p, .side-card li { color: #748198; font-size: 12px; line-height: 1.65; }
+    .side-card p { margin: 0; }
+    .side-card ul { margin: 0; padding-left: 17px; }
+    .side-card code { display: block; margin-top: 8px; overflow-wrap: anywhere; border-radius: 8px; background: #f4f7fb; padding: 8px; color: #60728f; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 10px; }
+    .customer { display: flex; align-items: center; gap: 9px; margin-top: 22px; border-top: 1px solid var(--line); padding-top: 17px; }
+    .customer .avatar { width: 30px; height: 30px; border-radius: 10px; background: #e8faf3; color: var(--green); }
+    .customer strong, .customer small { display: block; }
+    .customer strong { font-size: 12px; }
+    .customer small { margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .toast { position: fixed; right: 24px; bottom: 24px; z-index: 5; border-radius: 10px; background: #18263c; color: #fff; padding: 10px 13px; box-shadow: 0 10px 28px rgba(18, 33, 55, .2); font-size: 12px; opacity: 0; transform: translateY(8px); pointer-events: none; transition: .2s ease; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 850px) {
+      .page { padding: 0; }
+      .shell { grid-template-columns: 1fr; min-height: 100vh; border: 0; border-radius: 0; }
+      .side { display: none; }
+      .topbar { padding: 16px 18px; }
+      .sync-banner { padding: 10px 18px; }
+      .sync-banner .session { display: none; }
+      .messages { padding: 22px 16px; }
+      .composer-wrap { padding: 0 16px 15px; }
+      .quick-list { grid-template-columns: 1fr; }
+      .quick { min-height: 70px; }
+      .message-content { max-width: 84%; }
+      .online { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="shell">
+      <section class="chat" aria-label="客户咨询窗口">
+        <header class="topbar">
+          <div class="brand">
+            <div class="brand-mark">云</div>
+            <div><strong>云小服客服</strong><small>在线咨询 · 订单与售后都可以问</small></div>
+          </div>
+          <div class="top-actions"><span class="online"><i></i>客服在线</span><button class="icon-btn" id="copySession" title="复制会话 ID">⧉</button></div>
+        </header>
+
+        <div class="sync-banner"><span>▣</span><span>本窗口的消息会同步到<b>管理端工单</b>和<b>桌面工作台</b></span><span class="session" id="sessionLabel"></span></div>
+
+        <div class="messages" id="messages" aria-live="polite">
+          <div class="welcome" id="welcome">
+            <div class="welcome-icon">✦</div>
+            <h1>你好，我是云小服</h1>
+            <p>可以先帮你查询订单、物流和售后政策；需要人工处理时，客服会接着在同一条会话里回复。</p>
+            <div class="quick-list">
+              <button class="quick" data-prompt="帮我查一下最近一笔订单的物流"><span>⌁</span><strong>查询订单物流</strong><small>看看包裹到哪里了</small></button>
+              <button class="quick" data-prompt="七天无理由退货政策是什么？"><span>↩</span><strong>了解售后政策</strong><small>退货、退款、换货都可以问</small></button>
+              <button class="quick" data-prompt="我要转人工客服处理"><span>♧</span><strong>转人工客服</strong><small>让客服继续跟进</small></button>
+            </div>
+          </div>
+          <div id="messageList"></div>
+          <div id="typing" class="message-row agent" hidden>
+            <div class="avatar agent">云</div><div class="message-content"><div class="message-meta">云小服 · 正在处理</div><div class="bubble"><span class="typing"><i></i><i></i><i></i></span></div></div>
+          </div>
+        </div>
+
+        <div class="composer-wrap">
+          <form class="composer" id="composer">
+            <textarea id="draft" rows="2" maxlength="4000" placeholder="请输入你想咨询的内容…"></textarea>
+            <div class="composer-foot"><span>Enter 发送 · Shift + Enter 换行</span><div class="composer-actions"><button class="transfer" type="button" id="transfer">转人工</button><button class="send" type="submit" id="send">发送</button></div></div>
+          </form>
+          <div class="error" id="error" hidden></div>
+        </div>
+      </section>
+
+      <aside class="side">
+        <h2>服务状态</h2><p class="side-sub">你的问题会沿着同一个会话流转，客服接管后无需重复描述。</p>
+        <div class="status-card"><span class="status-dot"></span><div><strong id="statusTitle">智能客服在线</strong><small id="statusText">通常几秒内回复</small></div></div>
+        <div class="side-card"><h3>当前客户</h3><p id="profileText">正在读取客户信息…</p></div>
+        <div class="side-card"><h3>演示提示</h3><ul><li>发一条消息后，管理端会自动出现新的客服工单。</li><li>在管理端或桌面端回复，网页会自动刷新显示。</li><li>可复制会话 ID，用 URL 参数打开同一会话。</li></ul><code id="shareHint"></code></div>
+        <div class="customer"><span class="avatar">客</span><div><strong>客户咨询窗口</strong><small>共享后端已连接</small></div></div>
+      </aside>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      const API_BASE = (new URLSearchParams(location.search).get('api') || 'http://127.0.0.1:48081').replace(/\/$/, '');
+      const params = new URLSearchParams(location.search);
+      const storedSession = localStorage.getItem('yunxiaofu_customer_session');
+      const sessionId = params.get('sessionId') || storedSession || `web-customer-${crypto.randomUUID ? crypto.randomUUID().slice(0, 8) : Date.now()}`;
+      const state = { token: localStorage.getItem('yunxiaofu_customer_token') || '', messages: new Map(), sending: false, polling: null, human: false };
+      const $ = (id) => document.getElementById(id);
+      const messages = $('messageList');
+      const welcome = $('welcome');
+      const typing = $('typing');
+      const draft = $('draft');
+      const errorBox = $('error');
+
+      localStorage.setItem('yunxiaofu_customer_session', sessionId);
+      $('sessionLabel').textContent = `session: ${sessionId}`;
+      $('shareHint').textContent = `${location.origin}${location.pathname}?sessionId=${sessionId}`;
+
+      function showError(message) { errorBox.textContent = message; errorBox.hidden = !message; }
+      function toast(message) { const el = $('toast'); el.textContent = message; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 2200); }
+      function setStatus(title, text, human = false) { $('statusTitle').textContent = title; $('statusText').textContent = text; state.human = human; }
+      function authHeaders() { return state.token ? { Authorization: `Bearer ${state.token}` } : {}; }
+
+      async function request(path, options = {}) {
+        const response = await fetch(`${API_BASE}${path}`, { ...options, headers: { 'Content-Type': 'application/json', ...authHeaders(), ...(options.headers || {}) } });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok || payload.code > 0) throw new Error(payload.msg || payload.message || `请求失败（${response.status}）`);
+        return payload.data;
+      }
+
+      async function ensureLogin() {
+        if (state.token) return;
+        const result = await request('/app-api/member/auth/weixin-mini-app-login', { method: 'POST', body: JSON.stringify({ code: 'web-demo' }) });
+        state.token = result.accessToken || '';
+        if (state.token) localStorage.setItem('yunxiaofu_customer_token', state.token);
+      }
+
+      function decodeMessage(item) {
+        let value = {};
+        try { value = typeof item.content === 'string' ? JSON.parse(item.content) : (item.content || {}); } catch { value = { text: item.content || '' }; }
+        const senderName = item.senderName || '';
+        const isHuman = Number(item.senderType) === 2 && senderName && !/AI|云小服|智能客服/i.test(senderName);
+        return { id: item.id || `${item.createTime}-${item.senderType}`, senderType: Number(item.senderType), senderName, isHuman, text: value.text || value.content || '', time: item.createTime ? new Date(item.createTime).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }) : '' };
+      }
+
+      function render() {
+        welcome.hidden = state.messages.size > 0;
+        messages.innerHTML = '';
+        for (const message of state.messages.values()) {
+          if (!message.text) continue;
+          const row = document.createElement('article');
+          const isCustomer = message.senderType === 1;
+          const isSystem = message.senderType === 3;
+          row.className = `message-row ${isCustomer ? 'customer' : isSystem ? 'system' : 'agent'}`;
+          if (isSystem) row.innerHTML = `<div class="bubble"></div>`;
+          else row.innerHTML = `${isCustomer ? '' : '<div class="avatar agent">云</div>'}<div class="message-content"><div class="message-meta">${isCustomer ? '我' : (message.isHuman ? message.senderName : '云小服 / AI 客服')}${message.time ? ` · ${message.time}` : ''}</div><div class="bubble"></div></div>`;
+          row.querySelector('.bubble').textContent = message.text;
+          messages.appendChild(row);
+        }
+        const container = $('messages');
+        requestAnimationFrame(() => { container.scrollTop = container.scrollHeight; });
+      }
+
+      async function loadMessages() {
+        const list = await request(`/app-api/promotion/kefu-message/list?sessionId=${encodeURIComponent(sessionId)}`);
+        let changed = false;
+        for (const item of (Array.isArray(list) ? list : [])) {
+          const message = decodeMessage(item);
+          if (!state.messages.has(message.id)) { state.messages.set(message.id, message); changed = true; }
+        }
+        if (changed) render();
+        const latest = [...state.messages.values()].at(-1);
+        if (latest && latest.senderType !== 1) {
+          if (latest.isHuman) state.human = true;
+          setStatus(state.human ? '人工客服已接管' : '智能客服在线', state.human ? '客服会在此会话中继续回复' : '通常几秒内回复', state.human);
+        }
+      }
+
+      async function sendMessage(text) {
+        const value = (text || draft.value).trim();
+        if (!value || state.sending) return;
+        state.sending = true; $('send').disabled = true; showError(''); typing.hidden = false;
+        try {
+          await request('/app-api/promotion/kefu-message/send', { method: 'POST', body: JSON.stringify({ sessionId: sessionId, conversationId: sessionId, contentType: 1, content: JSON.stringify({ text: value }) }) });
+          draft.value = ''; await loadMessages(); setStatus(state.human ? '人工客服已接管' : '智能客服处理中', state.human ? '客服会在此会话中继续回复' : '正在生成回复…', state.human);
+          setTimeout(loadMessages, 900);
+        } catch (error) { showError(error.message || '消息发送失败'); }
+        finally { state.sending = false; $('send').disabled = false; typing.hidden = true; }
+      }
+
+      async function transfer() {
+        if (state.sending || state.human) { if (state.human) toast('当前会话已经由人工客服接管'); return; }
+        state.sending = true; $('transfer').disabled = true; showError('');
+        try { await request('/app-api/promotion/kefu-session/transfer', { method: 'POST', body: JSON.stringify({ sessionId, conversationId: sessionId }) }); state.human = true; setStatus('人工客服已接管', '客服会在此会话中继续回复', true); await loadMessages(); toast('已转人工，客服会尽快回复'); }
+        catch (error) { showError(error.message || '转人工失败'); }
+        finally { state.sending = false; $('transfer').disabled = false; }
+      }
+
+      async function boot() {
+        try {
+          await ensureLogin();
+          const profile = await request('/app-api/member/user/get');
+          $('profileText').textContent = `${profile.nickname || '演示客户'} · ${profile.mobile || '已登录'}\n会话：${sessionId}`;
+          await loadMessages();
+          state.polling = setInterval(() => loadMessages().catch(() => {}), 2200);
+        } catch (error) { showError(`共享后端未连接：${error.message || '请先启动共享后端（48081 端口）'}`); setStatus('等待连接', '请启动共享后端后刷新页面'); }
+      }
+
+      $('composer').addEventListener('submit', (event) => { event.preventDefault(); sendMessage(); });
+      draft.addEventListener('keydown', (event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendMessage(); } });
+      $('transfer').addEventListener('click', transfer);
+      document.querySelectorAll('[data-prompt]').forEach((button) => button.addEventListener('click', () => { draft.value = button.dataset.prompt; draft.focus(); }));
+      $('copySession').addEventListener('click', async () => { try { await navigator.clipboard.writeText(sessionId); toast('会话 ID 已复制'); } catch { toast(sessionId); } });
+      window.addEventListener('beforeunload', () => { if (state.polling) clearInterval(state.polling); });
+      boot();
+    })();
+  </script>
+</body>
+</html>

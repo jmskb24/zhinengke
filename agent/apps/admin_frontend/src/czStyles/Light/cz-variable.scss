@@ -1,0 +1,70 @@
+/**
+ * 这里是uni-app内置的常用样式变量
+ *
+ * cz-app 官方扩展插件及插件市场（https://ext.dcloud.net.cn）上很多三方插件均使用了这些样式变量
+ * 如果你是插件开发者，建议你使用scss预处理，并在插件代码中直接使用这些变量（无需 import 这个文件），方便用户通过搭积木的方式开发整体风格一致的App
+ *
+ */
+
+/**
+ * 如果你是App开发者（插件使用者），你可以通过修改这些变量来定制自己的插件主题，实现自定义主题功能
+ *
+ * 如果你的项目同样使用了scss预处理，你也可以直接在你的 scss 代码中使用如下变量，同时无需 import 这个文件
+ */
+
+/* 颜色变量 */
+@import 'uview-plus/theme.scss';
+@import './cz-color.scss';
+/* 文字尺寸 */
+$cz-font-size-sm: 12px;
+$cz-font-size-base: 14px;
+$cz-font-size-lg: 16px;
+
+/* 图片尺寸 */
+$cz-img-size-sm: 20px;
+$cz-img-size-base: 26px;
+$cz-img-size-lg: 40px;
+
+//边框
+$cz-boder: solid 1px $cz-border-color;
+/* 圆角 */
+$cz-border-radius-sm: 2px;
+$cz-border-radius-base: 3px;
+$cz-border-radius-lg: 6px;
+$cz-border-radius-circle: 50%;
+
+/* 水平间距 */
+$cz-spacing-row-sm: 5px;
+$cz-spacing-row-base: 10px;
+$cz-spacing-row-lg: 15px;
+
+/* 垂直间距 */
+$cz-spacing-col-sm: 4px;
+$cz-spacing-col-base: 8px;
+$cz-spacing-col-lg: 12px;
+
+/* 透明度 */
+$cz-opacity-disabled: 0.3; // 组件禁用态的透明度
+
+/* 文章场景相关 */
+$cz-color-title: #2c405a; // 文章标题颜色
+$cz-font-size-title: 20px;
+$cz-color-subtitle: #555; // 二级标题颜色
+$cz-font-size-subtitle: 18px;
+$cz-color-third: #232427; // 三级标题颜色
+$cz-font-size-third: 17px;
+
+$cz-color-paragraph: #3f536e; // 文章段落颜色
+$cz-font-size-paragraph: 15px;
+
+//屏幕宽度小，中，大
+$cz-screen-sm: 1200px;
+$cz-screen-md: 1600px;
+$cz-screen-lg: 1980px;
+
+/* 阴影 */
+$cz-shadow-base: 0 2px 12px rgba(0, 0, 0, 0.1);
+$cz-shadow-hover: 0 2px 12px rgba(0, 0, 0, 0.15);
+$cz-shadow-blur: 0 2px 12px rgba(0, 0, 0, 0.1);
+$cz-shadow-blur-lg: 0 4px 15px rgba(0, 0, 0, 0.1);
+$cz-shadow-blur-xl: 0 8px 24px rgba(0, 0, 0, 0.1);

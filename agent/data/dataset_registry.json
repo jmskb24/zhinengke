@@ -1,0 +1,12 @@
+{
+  "version": "1.0",
+  "datasets": [
+    {"id": "banking77", "purpose": ["intent_evaluation", "handoff", "refund_boundary"], "source": "https://github.com/PolyAI-LDN/task-specific-datasets", "local_path": "data/sources/banking77/banking_data", "license": "CC-BY-4.0", "status": "downloaded", "records": 13083},
+    {"id": "jddc", "purpose": ["ecommerce_dialogue", "logistics", "order", "after_sales"], "source": "https://jddc.jd.com/", "local_path": "data/sources/jddc", "license": "JDDC competition terms required", "status": "source_and_solution_downloaded_raw_dialogues_pending_authorization"},
+    {"id": "alime", "purpose": ["presales", "after_sales", "multi_turn_qa"], "source": "https://github.com/AlibabaResearch", "license": "source-specific review required", "status": "manual_source_review_required"},
+    {"id": "smp_ecommerce", "purpose": ["intent_classification", "routing_evaluation"], "source": "SMP/CCF competition distribution", "license": "competition terms required", "status": "manual_source_review_required"},
+    {"id": "massive", "purpose": ["multilingual_intent", "account_boundary"], "source": "https://github.com/alexa/massive", "license": "dataset card review required", "status": "download_retry_required"},
+    {"id": "toolbench", "purpose": ["tool_call", "parameter_error", "tool_failure"], "source": "https://github.com/OpenBMB/ToolBench", "local_path": "data/sources/toolbench", "license": "Apache-2.0", "status": "repository_downloaded_data_release_external"},
+    {"id": "prompt_injection", "purpose": ["prompt_injection", "privilege_escalation", "system_prompt_leakage"], "source": "https://github.com/rossja/prompt-injection-datasets", "local_path": "data/sources/prompt-injection", "license": "Apache-2.0 for source registry; each dataset reviewed separately", "status": "source_registry_downloaded"}
+  ]
+}

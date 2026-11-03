@@ -1,0 +1,420 @@
+openapi: 3.1.0
+info:
+  title: 智服云智能客服后端 API
+  version: 1.0.0
+  description: |
+    面向客服工作台、渠道适配器和智能客服运行时的统一接口契约。
+    所有写操作应携带 Idempotency-Key；异步处理通过 WebSocket/SSE 事件通知。
+servers:
+  - url: https://api.example.com/api/v1
+    description: production
+  - url: http://localhost:8000/api/v1
+    description: local
+tags:
+  - name: Auth
+  - name: Tenants
+  - name: Channels
+  - name: Conversations
+  - name: Customers
+  - name: Agents
+  - name: Knowledge
+  - name: Tools
+  - name: Tickets
+  - name: Analytics
+  - name: Webhooks
+  - name: Runtime
+paths:
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: 登录
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: {type: string}
+                password: {type: string, format: password}
+      responses:
+        '200': {description: 登录成功, content: {application/json: {schema: {$ref: '#/components/schemas/AuthResponse'}}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      summary: 刷新令牌
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [refresh_token], properties: {refresh_token: {type: string}}}
+      responses: {'200': {description: 成功, content: {application/json: {schema: {$ref: '#/components/schemas/AuthResponse'}}}}}
+  /tenants:
+    get:
+      tags: [Tenants]
+      summary: 租户列表
+      security: [{bearerAuth: []}]
+      responses: {'200': {$ref: '#/components/responses/TenantList'}}
+    post:
+      tags: [Tenants]
+      summary: 创建租户
+      security: [{bearerAuth: []}]
+      requestBody: {$ref: '#/components/requestBodies/Tenant'}
+      responses: {'201': {$ref: '#/components/responses/Tenant'} }
+  /tenants/{tenant_id}:
+    parameters: [{$ref: '#/components/parameters/TenantId'}]
+    get:
+      tags: [Tenants]
+      summary: 租户详情
+      security: [{bearerAuth: []}]
+      responses: {'200': {$ref: '#/components/responses/Tenant'}}
+    patch:
+      tags: [Tenants]
+      summary: 更新租户配置
+      security: [{bearerAuth: []}]
+      requestBody: {$ref: '#/components/requestBodies/TenantPatch'}
+      responses: {'200': {$ref: '#/components/responses/Tenant'}}
+  /tenants/{tenant_id}/channels:
+    parameters: [{$ref: '#/components/parameters/TenantId'}]
+    get:
+      tags: [Channels]
+      summary: 渠道账号列表
+      security: [{bearerAuth: []}]
+      responses: {'200': {$ref: '#/components/responses/ChannelList'}}
+    post:
+      tags: [Channels]
+      summary: 接入渠道账号
+      security: [{bearerAuth: []}]
+      requestBody: {$ref: '#/components/requestBodies/Channel'}
+      responses: {'201': {$ref: '#/components/responses/Channel'}}
+  /channels/{channel_id}:
+    parameters: [{$ref: '#/components/parameters/ChannelId'}]
+    get:
+      tags: [Channels]
+      summary: 渠道账号详情
+      security: [{bearerAuth: []}]
+      responses: {'200': {$ref: '#/components/responses/Channel'}}
+    patch:
+      tags: [Channels]
+      summary: 更新渠道配置
+      security: [{bearerAuth: []}]
+      requestBody: {$ref: '#/components/requestBodies/ChannelPatch'}
+      responses: {'200': {$ref: '#/components/responses/Channel'}}
+    delete:
+      tags: [Channels]
+      summary: 停用渠道
+      security: [{bearerAuth: []}]
+      responses: {'204': {description: 已停用}}
+  /channels/{channel_id}/health:
+    parameters: [{$ref: '#/components/parameters/ChannelId'}]
+    get:
+      tags: [Channels]
+      summary: 渠道连接健康检查
+      security: [{bearerAuth: []}]
+      responses: {'200': {description: 健康状态, content: {application/json: {schema: {$ref: '#/components/schemas/ChannelHealth'}}}}}
+  /conversations:
+    get:
+      tags: [Conversations]
+      summary: 查询会话
+      security: [{bearerAuth: []}]
+      parameters:
+        - {$ref: '#/components/parameters/TenantQuery'}
+        - {name: status, in: query, schema: {type: string, enum: [open, processing, pending, resolved, closed]}}
+        - {name: source_platform, in: query, schema: {type: string}}
+        - {name: assignee_type, in: query, schema: {type: string, enum: [ai, human, unassigned]}}
+        - {name: q, in: query, schema: {type: string}}
+        - {$ref: '#/components/parameters/Page'}
+        - {$ref: '#/components/parameters/PageSize'}
+      responses: {'200': {$ref: '#/components/responses/ConversationList'}}
+  /conversations/{conversation_id}:
+    parameters: [{$ref: '#/components/parameters/ConversationId'}]
+    get:
+      tags: [Conversations]
+      summary: 会话详情及消息
+      security: [{bearerAuth: []}]
+      responses: {'200': {$ref: '#/components/responses/ConversationDetail'}}
+    patch:
+      tags: [Conversations]
+      summary: 更新会话状态或标签
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status: {type: string, enum: [open, processing, pending, resolved, closed]}
+                tags: {type: array, items: {type: string}}
+                priority: {type: string, enum: [low, normal, high, urgent]}
+      responses: {'200': {$ref: '#/components/responses/ConversationDetail'}}
+  /conversations/{conversation_id}/messages:
+    parameters: [{$ref: '#/components/parameters/ConversationId'}]
+    get:
+      tags: [Conversations]
+      summary: 分页查询消息
+      security: [{bearerAuth: []}]
+      parameters: [{name: cursor, in: query, schema: {type: string}}, {name: limit, in: query, schema: {type: integer, maximum: 100, default: 50}}]
+      responses: {'200': {$ref: '#/components/responses/MessageList'}}
+    post:
+      tags: [Conversations]
+      summary: 发送人工消息
+      security: [{bearerAuth: []}]
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody: {$ref: '#/components/requestBodies/SendMessage'}
+      responses: {'202': {$ref: '#/components/responses/Message'}}
+  /conversations/{conversation_id}/resolve:
+    parameters: [{$ref: '#/components/parameters/ConversationId'}]
+    post:
+      tags: [Conversations]
+      summary: 标记问题已解决
+      security: [{bearerAuth: []}]
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        content: {application/json: {schema: {type: object, properties: {reason: {type: string, default: satisfied}}}}}
+      responses: {'200': {$ref: '#/components/responses/ConversationDetail'}}
+  /conversations/{conversation_id}/handoff:
+    parameters: [{$ref: '#/components/parameters/ConversationId'}]
+    post:
+      tags: [Conversations, Tickets]
+      summary: 转人工并创建工单
+      security: [{bearerAuth: []}]
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody: {$ref: '#/components/requestBodies/Handoff'}
+      responses: {'202': {$ref: '#/components/responses/Handoff'}}
+  /conversations/{conversation_id}/ai/reply:
+    parameters: [{$ref: '#/components/parameters/ConversationId'}]
+    post:
+      tags: [Runtime]
+      summary: 请求一次 AI 回复（调试或主动触达）
+      security: [{bearerAuth: []}]
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text: {type: string}
+                agent_id: {type: string}
+                stream: {type: boolean, default: true}
+      responses: {'202': {$ref: '#/components/responses/Run'}}
+  /customers/{customer_id}:
+    parameters: [{$ref: '#/components/parameters/CustomerId'}]
+    get:
+      tags: [Customers]
+      summary: 客户详情、订单和历史工单
+      security: [{bearerAuth: []}]
+      responses: {'200': {description: 客户详情, content: {application/json: {schema: {$ref: '#/components/schemas/CustomerDetail'}}}}}
+    patch:
+      tags: [Customers]
+      summary: 更新客户标签和备注
+      security: [{bearerAuth: []}]
+      requestBody:
+        content: {application/json: {schema: {type: object, properties: {tags: {type: array, items: {type: string}}, note: {type: string}}}}}
+      responses: {'200': {description: 更新成功, content: {application/json: {schema: {$ref: '#/components/schemas/CustomerDetail'}}}}}
+  /agents:
+    get:
+      tags: [Agents]
+      summary: 数字员工列表
+      security: [{bearerAuth: []}]
+      responses: {'200': {description: 列表, content: {application/json: {schema: {type: object, properties: {data: {type: array, items: {$ref: '#/components/schemas/Agent'}}}}}}}}
+  /agents/{agent_id}:
+    parameters: [{$ref: '#/components/parameters/AgentId'}]
+    get:
+      tags: [Agents]
+      summary: 数字员工详情
+      security: [{bearerAuth: []}]
+      responses: {'200': {description: 详情, content: {application/json: {schema: {$ref: '#/components/schemas/Agent'}}}}}
+    patch:
+      tags: [Agents]
+      summary: 更新数字员工提示词和启用状态
+      security: [{bearerAuth: []}]
+      requestBody:
+        content: {application/json: {schema: {type: object, properties: {enabled: {type: boolean}, system_prompt: {type: string}, handoff_policy: {type: object}}}}}
+      responses: {'200': {description: 更新成功, content: {application/json: {schema: {$ref: '#/components/schemas/Agent'}}}}}
+  /knowledge/documents:
+    get:
+      tags: [Knowledge]
+      summary: 知识文档列表
+      security: [{bearerAuth: []}]
+      parameters: [{$ref: '#/components/parameters/TenantQuery'}, {$ref: '#/components/parameters/Page'}, {$ref: '#/components/parameters/PageSize'}]
+      responses: {'200': {description: 文档列表, content: {application/json: {schema: {$ref: '#/components/schemas/PageKnowledgeDocument'}}}}}
+    post:
+      tags: [Knowledge]
+      summary: 创建知识文档或导入任务
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, source_type]
+              properties:
+                title: {type: string}
+                source_type: {type: string, enum: [text, url, file, faq]}
+                source_uri: {type: string}
+                content: {type: string}
+                metadata: {type: object, additionalProperties: true}
+      responses: {'202': {description: 导入任务已创建, content: {application/json: {schema: {$ref: '#/components/schemas/Job'}}}}}
+  /knowledge/search:
+    post:
+      tags: [Knowledge]
+      summary: 知识检索（供 Agent 工具调用）
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [query], properties: {query: {type: string}, top_k: {type: integer, default: 5}, filters: {type: object}}}
+      responses: {'200': {description: 检索结果, content: {application/json: {schema: {type: object, properties: {data: {type: array, items: {$ref: '#/components/schemas/KnowledgeHit'}}}}}}}}
+  /tools:
+    get:
+      tags: [Tools]
+      summary: 可用工具列表
+      security: [{bearerAuth: []}]
+      responses: {'200': {description: 工具列表, content: {application/json: {schema: {type: object, properties: {data: {type: array, items: {$ref: '#/components/schemas/Tool'}}}}}}}}
+  /tools/{tool_name}/execute:
+    parameters: [{name: tool_name, in: path, required: true, schema: {type: string}}]
+    post:
+      tags: [Tools]
+      summary: 执行业务工具
+      security: [{bearerAuth: []}]
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {type: object, required: [conversation_id, arguments], properties: {conversation_id: {type: string}, run_id: {type: string}, arguments: {type: object, additionalProperties: true}, confirm: {type: boolean, default: false}}}}}
+      responses: {'202': {description: 工具任务已接受, content: {application/json: {schema: {$ref: '#/components/schemas/ToolCall'}}}}}
+  /tickets:
+    get:
+      tags: [Tickets]
+      summary: 工单列表
+      security: [{bearerAuth: []}]
+      parameters: [{$ref: '#/components/parameters/TenantQuery'}, {name: status, in: query, schema: {type: string}}, {name: assignee_id, in: query, schema: {type: string}}, {name: source_platform, in: query, schema: {type: string}}, {$ref: '#/components/parameters/Page'}, {$ref: '#/components/parameters/PageSize'}]
+      responses: {'200': {description: 工单列表, content: {application/json: {schema: {$ref: '#/components/schemas/PageTicket'}}}}}
+    post:
+      tags: [Tickets]
+      summary: 创建工单
+      security: [{bearerAuth: []}]
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody: {$ref: '#/components/requestBodies/Ticket'}
+      responses: {'201': {description: 创建成功, content: {application/json: {schema: {$ref: '#/components/schemas/Ticket'}}}}}
+  /tickets/{ticket_id}:
+    parameters: [{$ref: '#/components/parameters/TicketId'}]
+    get:
+      tags: [Tickets]
+      summary: 工单详情
+      security: [{bearerAuth: []}]
+      responses: {'200': {description: 详情, content: {application/json: {schema: {$ref: '#/components/schemas/Ticket'}}}}}
+    patch:
+      tags: [Tickets]
+      summary: 更新工单状态、优先级或指派
+      security: [{bearerAuth: []}]
+      requestBody: {$ref: '#/components/requestBodies/TicketPatch'}
+      responses: {'200': {description: 更新成功, content: {application/json: {schema: {$ref: '#/components/schemas/Ticket'}}}}}
+  /analytics/overview:
+    get:
+      tags: [Analytics]
+      summary: 工作台指标汇总
+      security: [{bearerAuth: []}]
+      parameters: [{name: range, in: query, schema: {type: string, enum: [today, 7d, 30d, 90d], default: 7d}}, {name: source_platform, in: query, schema: {type: string}}]
+      responses: {'200': {description: 指标, content: {application/json: {schema: {$ref: '#/components/schemas/AnalyticsOverview'}}}}}
+  /webhooks/{channel_type}/{channel_id}:
+    parameters: [{name: channel_type, in: path, required: true, schema: {type: string}}, {$ref: '#/components/parameters/ChannelId'}]
+    post:
+      tags: [Webhooks]
+      summary: 渠道入站消息统一入口
+      description: 渠道适配器将外部消息转换为 InboundMessage 后调用；必须校验签名和去重键。
+      parameters: [{name: X-Signature, in: header, required: true, schema: {type: string}}, {name: X-Event-Id, in: header, required: true, schema: {type: string}}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/InboundMessage'}}}}
+      responses: {'202': {description: 已接收, content: {application/json: {schema: {$ref: '#/components/schemas/Ack'}}}}}
+  /jobs/{job_id}:
+    parameters: [{$ref: '#/components/parameters/JobId'}]
+    get:
+      tags: [Runtime]
+      summary: 查询异步任务
+      security: [{bearerAuth: []}]
+      responses: {'200': {description: 任务状态, content: {application/json: {schema: {$ref: '#/components/schemas/Job'}}}}}
+  /health:
+    get:
+      tags: [Runtime]
+      summary: 健康检查
+      security: []
+      responses: {'200': {description: healthy}}
+  /ready:
+    get:
+      tags: [Runtime]
+      summary: 就绪检查
+      security: []
+      responses: {'200': {description: ready}, '503': {description: not ready}}
+components:
+  securitySchemes:
+    bearerAuth: {type: http, scheme: bearer, bearerFormat: JWT}
+  parameters:
+    TenantId: {name: tenant_id, in: path, required: true, schema: {type: string}}
+    TenantQuery: {name: tenant_id, in: query, required: true, schema: {type: string}}
+    ChannelId: {name: channel_id, in: path, required: true, schema: {type: string}}
+    ConversationId: {name: conversation_id, in: path, required: true, schema: {type: string}}
+    CustomerId: {name: customer_id, in: path, required: true, schema: {type: string}}
+    AgentId: {name: agent_id, in: path, required: true, schema: {type: string}}
+    TicketId: {name: ticket_id, in: path, required: true, schema: {type: string}}
+    JobId: {name: job_id, in: path, required: true, schema: {type: string}}
+    Page: {name: page, in: query, schema: {type: integer, minimum: 1, default: 1}}
+    PageSize: {name: page_size, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
+    IdempotencyKey: {name: Idempotency-Key, in: header, required: true, schema: {type: string, minLength: 8}}
+  requestBodies:
+    Tenant: {required: true, content: {application/json: {schema: {type: object, required: [name], properties: {name: {type: string}, plan: {type: string, default: standard}, model_policy: {type: object}}}}}}
+    TenantPatch: {required: true, content: {application/json: {schema: {type: object, properties: {name: {type: string}, plan: {type: string}, model_policy: {type: object}}}}}}
+    Channel: {required: true, content: {application/json: {schema: {type: object, required: [tenant_id, channel_type], properties: {tenant_id: {type: string}, channel_type: {type: string, enum: [web, taobao, jd, wechat, douyin, goofish]}, external_shop_id: {type: string}, credentials: {type: object, writeOnly: true}}}}}}
+    ChannelPatch: {required: true, content: {application/json: {schema: {type: object, properties: {enabled: {type: boolean}, credentials: {type: object, writeOnly: true}, config: {type: object}}}}}}
+    SendMessage: {required: true, content: {application/json: {schema: {type: object, required: [content], properties: {content: {type: string}, content_type: {type: string, enum: [text, image, file], default: text}, client_message_id: {type: string}, attachments: {type: array, items: {type: object}}}}}}}
+    Handoff: {required: true, content: {application/json: {schema: {type: object, required: [reason], properties: {reason: {type: string, enum: [ai_unsolved, customer_requested, policy_required]}, priority: {type: string, enum: [low, normal, high, urgent], default: normal}, note: {type: string}, assignee_id: {type: string}}}}}}
+    Ticket: {required: true, content: {application/json: {schema: {type: object, required: [conversation_id, category, description], properties: {conversation_id: {type: string}, category: {type: string}, description: {type: string}, priority: {type: string, enum: [low, normal, high, urgent], default: normal}, assignee_id: {type: string}}}}}}
+    TicketPatch: {required: true, content: {application/json: {schema: {type: object, properties: {status: {type: string, enum: [open, processing, resolved, closed]}, priority: {type: string}, assignee_id: {type: string}, note: {type: string}}}}}}
+  responses:
+    Unauthorized: {description: 未授权}
+    Tenant: {description: 租户, content: {application/json: {schema: {$ref: '#/components/schemas/Tenant'}}}}
+    TenantList: {description: 租户列表, content: {application/json: {schema: {$ref: '#/components/schemas/PageTenant'}}}}
+    Channel: {description: 渠道账号, content: {application/json: {schema: {$ref: '#/components/schemas/Channel'}}}}
+    ChannelList: {description: 渠道列表, content: {application/json: {schema: {$ref: '#/components/schemas/PageChannel'}}}}
+    ConversationList: {description: 会话列表, content: {application/json: {schema: {$ref: '#/components/schemas/PageConversation'}}}}
+    ConversationDetail: {description: 会话详情, content: {application/json: {schema: {$ref: '#/components/schemas/ConversationDetail'}}}}
+    Message: {description: 消息, content: {application/json: {schema: {$ref: '#/components/schemas/Message'}}}}
+    MessageList: {description: 消息列表, content: {application/json: {schema: {$ref: '#/components/schemas/CursorMessages'}}}}
+    Handoff: {description: 转人工任务, content: {application/json: {schema: {$ref: '#/components/schemas/HandoffResult'}}}}
+    Run: {description: Agent 运行, content: {application/json: {schema: {$ref: '#/components/schemas/AgentRun'}}}}
+  schemas:
+    AuthResponse: {type: object, properties: {access_token: {type: string}, refresh_token: {type: string}, expires_in: {type: integer}}}
+    Tenant: {type: object, required: [tenant_id, name], properties: {tenant_id: {type: string}, name: {type: string}, plan: {type: string}, model_policy: {type: object}, created_at: {type: string, format: date-time}}}
+    Channel: {type: object, required: [channel_id, tenant_id, channel_type], properties: {channel_id: {type: string}, tenant_id: {type: string}, channel_type: {type: string}, external_shop_id: {type: string}, enabled: {type: boolean}, status: {type: string, enum: [healthy, degraded, offline]}, config: {type: object}, created_at: {type: string, format: date-time}}}
+    ChannelHealth: {type: object, properties: {status: {type: string}, last_received_at: {type: string, format: date-time}, last_sent_at: {type: string, format: date-time}, error: {type: string}}}
+    Customer: {type: object, properties: {customer_id: {type: string}, name: {type: string}, avatar_url: {type: [string, 'null']}, external_user_id: {type: string}, source_platform: {type: string}, tags: {type: array, items: {type: string}}, risk_flags: {type: array, items: {type: string}}}}
+    CustomerDetail: {allOf: [{$ref: '#/components/schemas/Customer'}, {type: object, properties: {contacts: {type: object}, recent_orders: {type: array, items: {type: object}}, historical_ticket_count: {type: integer}, satisfaction_score: {type: number}}}]}
+    Assignee: {type: object, properties: {type: {type: string, enum: [ai, human]}, id: {type: string}, name: {type: string}}}
+    Conversation: {type: object, properties: {conversation_id: {type: string}, tenant_id: {type: string}, customer: {$ref: '#/components/schemas/Customer'}, status: {type: string}, source_platform: {type: string}, topic: {type: string}, priority: {type: string}, assignee: {$ref: '#/components/schemas/Assignee'}, unread_count: {type: integer}, last_message_at: {type: string, format: date-time}}}
+    ConversationDetail: {allOf: [{$ref: '#/components/schemas/Conversation'}, {type: object, properties: {messages: {type: array, items: {$ref: '#/components/schemas/Message'}}, active_agent: {$ref: '#/components/schemas/Agent'}, open_tickets: {type: array, items: {$ref: '#/components/schemas/Ticket'}}}}]}
+    Message: {type: object, properties: {message_id: {type: string}, conversation_id: {type: string}, sender_type: {type: string, enum: [customer, ai, human, system]}, sender_id: {type: string}, content: {type: string}, content_type: {type: string}, citations: {type: array, items: {type: object}}, created_at: {type: string, format: date-time}}}
+    Agent: {type: object, properties: {agent_id: {type: string}, name: {type: string}, role: {type: string}, enabled: {type: boolean}, system_prompt: {type: string}, tools: {type: array, items: {type: string}}, handoff_policy: {type: object}, metrics: {type: object}}}
+    Ticket: {type: object, properties: {ticket_id: {type: string}, conversation_id: {type: string}, customer_id: {type: string}, category: {type: string}, description: {type: string}, status: {type: string}, priority: {type: string}, assignee_id: {type: string}, source_platform: {type: string}, sla_deadline: {type: string, format: date-time}, created_at: {type: string, format: date-time}, updated_at: {type: string, format: date-time}}}
+    AgentRun: {type: object, properties: {run_id: {type: string}, conversation_id: {type: string}, agent_id: {type: string}, status: {type: string, enum: [queued, running, succeeded, failed, cancelled]}, trace_id: {type: string}, usage: {type: object}, error: {type: string}}}
+    Tool: {type: object, properties: {name: {type: string}, version: {type: string}, description: {type: string}, input_schema: {type: object}, risk_level: {type: string}, requires_confirmation: {type: boolean}}}
+    ToolCall: {type: object, properties: {tool_call_id: {type: string}, run_id: {type: string}, tool_name: {type: string}, status: {type: string}, result: {type: object}, audit_ref: {type: string}}}
+    KnowledgeDocument: {type: object, properties: {document_id: {type: string}, title: {type: string}, source_type: {type: string}, version: {type: integer}, status: {type: string, enum: [pending, indexing, ready, failed]}, metadata: {type: object}}}
+    KnowledgeHit: {type: object, properties: {document_id: {type: string}, chunk_id: {type: string}, content: {type: string}, score: {type: number}, citation: {type: string}}}
+    InboundMessage: {type: object, required: [event_id, external_conversation_id, external_message_id, message], properties: {event_id: {type: string}, external_conversation_id: {type: string}, external_message_id: {type: string}, customer_ref: {type: object}, message: {type: object}, received_at: {type: string, format: date-time}, dedupe_key: {type: string}}}
+    HandoffResult: {type: object, properties: {conversation_id: {type: string}, ticket_id: {type: string}, status: {type: string}, assigned_to: {$ref: '#/components/schemas/Assignee'}}}
+    Job: {type: object, properties: {job_id: {type: string}, type: {type: string}, status: {type: string, enum: [queued, running, succeeded, failed]}, progress: {type: number}, error: {type: string}, result: {type: object}}}
+    AnalyticsOverview: {type: object, properties: {range: {type: string}, conversations: {type: integer}, ai_resolution_rate: {type: number}, handoff_rate: {type: number}, first_response_seconds: {type: number}, satisfaction_score: {type: number}, by_platform: {type: object, additionalProperties: true}}}
+    Ack: {type: object, properties: {accepted: {type: boolean}, event_id: {type: string}}}
+    PageMeta: {type: object, properties: {page: {type: integer}, page_size: {type: integer}, total: {type: integer}}}
+    PageTenant: {type: object, properties: {items: {type: array, items: {$ref: '#/components/schemas/Tenant'}}, meta: {$ref: '#/components/schemas/PageMeta'}}}
+    PageChannel: {type: object, properties: {items: {type: array, items: {$ref: '#/components/schemas/Channel'}}, meta: {$ref: '#/components/schemas/PageMeta'}}}
+    PageConversation: {type: object, properties: {items: {type: array, items: {$ref: '#/components/schemas/Conversation'}}, meta: {$ref: '#/components/schemas/PageMeta'}}}
+    PageTicket: {type: object, properties: {items: {type: array, items: {$ref: '#/components/schemas/Ticket'}}, meta: {$ref: '#/components/schemas/PageMeta'}}}
+    CursorMessages: {type: object, properties: {items: {type: array, items: {$ref: '#/components/schemas/Message'}}, next_cursor: {type: [string, 'null']}}}

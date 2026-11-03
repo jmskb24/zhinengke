@@ -1,0 +1,96 @@
+@use './cz-variable.scss' as *;
+@use './cz-mixin.scss' as *;
+@use './cz-color.scss' as *;
+
+/*排版==================================*/
+/*文字类*/
+.cz-text-sm {
+  @include cz-text-sm;
+}
+.cz-text-base {
+  @include cz-text-base;
+}
+.cz-text-lg {
+  @include cz-text-lg;
+}
+
+/*标题==================================*/
+/* 一级标题 */
+.cz-title {
+  @include cz-title;
+}
+/* 二级标题 */
+.cz-subtitle {
+  @include cz-subtitle;
+}
+/* 三级标题 */
+.cz-thirdtitle {
+  @include cz-thirdtitle;
+}
+
+/*表单*/
+.cz-form {
+  @include cz-form;
+}
+
+/*弹性布局*/
+.cz-pcFlex {
+  @include cz-pcFlex;
+}
+.cz-flex2 {
+  @include cz-flex2;
+}
+.cz-flex3 {
+  @include cz-flex3;
+}
+.cz-flex4 {
+  @include cz-flex4;
+}
+.cz-flex5 {
+  @include cz-flex5;
+}
+
+/*单行居中弹性布局*/
+.cz-flex-center {
+  @include cz-flex-center;
+}
+
+/*间距*/
+.cz-spacing-sm {
+  @include cz-spacing-sm;
+}
+.cz-spacing-base {
+  @include cz-spacing-base;
+}
+.cz-spacing-lg {
+  @include cz-spacing-lg;
+}
+
+/* 图片 */
+.cz-img {
+  @include cz-img;
+}
+
+/* 图片居中铺满 */
+.cz-img-center {
+  @include cz-img-center;
+}
+
+/*文本超出用省略号*/
+.cz-text-ellipsis {
+  @include cz-text-ellipsis;
+}
+
+/*按钮==================================*/
+/* 按钮小 */
+.cz-button-sm {
+  @include cz-button-sm;
+}
+/* 按钮中 */
+.cz-button-base {
+  @include cz-button-base;
+}
+/* 按钮大 */
+.cz-button-bg {
+  @include cz-button-bg;
+}

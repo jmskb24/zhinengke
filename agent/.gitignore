@@ -1,0 +1,60 @@
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Channel authentication and runtime state
+**/cookies/
+**/cookie_cache.json
+**/cookie.json
+**/token.json
+**/sessions/
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+
+# Generated files
+.gemini-designer/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.tox/
+htmlcov/
+coverage.xml
+.coverage
+data/sources/
+data/processed/
+*.log
+logs/
+dist/
+build/
+*.egg-info/
+.venv/
+venv/
+node_modules/
+.pnpm-store/
+.next/
+
+# Editor and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# External reference repositories (not part of this project)
+Customer-Agent/
+XianyuAutoAgent/
+openai-cs-agents-demo/
+kefu/
+llm_customer_service/
+
+# Local verification artifacts and runtime databases
+artifacts/
+var/

@@ -1,0 +1,5 @@
+export * from './Editor'
+export * from './JsonEditor'
+export { default as DiyEditor } from './DiyEditor/index.vue'
+export * from './FormCreate'
+export { default as MagicCubeEditor } from './MagicCubeEditor/index.vue'

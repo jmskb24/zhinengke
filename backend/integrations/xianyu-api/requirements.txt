@@ -1,0 +1,7 @@
+requests
+loguru
+websockets
+PyExecJS
+blackboxprotobuf
+pydantic
+typing_extensions

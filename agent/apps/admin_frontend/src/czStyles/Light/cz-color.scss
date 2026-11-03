@@ -1,0 +1,69 @@
+/* 行为相关颜色 */
+$cz-color-primary: #020407;
+$cz-color-primary-disabled: #c0d3fc;
+
+// 成功色（Success）
+$cz-color-success-light: #ebf8f2;
+$cz-color-success-focus: #bcebdc;
+$cz-color-success-disabled: #85d8be;
+$cz-color-success-hover: #48c79c;
+$cz-color-success: #00a870;
+$cz-color-success-click: #078d5c;
+$cz-color-success-7: #067943;
+$cz-color-success-8: #0d6334;
+$cz-color-success-9: #044f2a;
+$cz-color-success-10: #033017;
+
+// 信息色（Info）
+$cz-color-info: #f4f4f4;
+
+// 警告色（Warning）
+$cz-color-warning-light: #fef3e6;
+$cz-color-warning-focus: #f9e0c7;
+$cz-color-warning-disabled: #f7c797;
+$cz-color-warning-hover: #f2995f;
+$cz-color-warning: #ed782f;
+$cz-color-warning-click: #d35a21;
+$cz-color-warning-7: #8a4318;
+$cz-color-warning-8: #9e3610;
+$cz-color-warning-9: #842808;
+$cz-color-warning-10: #5a1907;
+
+// 错误色（Error）
+$cz-color-error-light: #decee1;
+$cz-color-error-focus: #f9d7d9;
+$cz-color-error-disabled: #f8b9be;
+$cz-color-error-hover: #f78d94;
+$cz-color-error: #dd524d;
+$cz-color-error-click: #e34d59;
+$cz-color-error-7: #c9353f;
+$cz-color-error-8: #b11f26;
+$cz-color-error-9: #951114;
+$cz-color-error-10: #680506;
+
+// 品牌色
+$cz-color-brand: #2a4edc;
+$cz-color-brand-hover: #406ceb;
+$cz-color-brand-light: #edf2fe;
+$cz-color-brand-foucs: #d7e3fd;
+$cz-color-brand-click: #1d2fb8;
+
+/* 文字基本颜色 */
+$cz-text-color: #333; // 基本色
+$cz-text-color-inverse: #fff; // 反色
+$cz-text-color-grey: #999; // 辅助灰色，如加载更多的提示信息
+$cz-text-color-placeholder: #808080;
+$cz-text-color-disable: #c0c0c0;
+
+/* 背景颜色 */
+$cz-bg-color: #fff;
+$cz-bg-color-grey: #f2f3f5;
+$cz-bg-color-hover: #f1f1f1; // 点击状态颜色
+$cz-bg-color-mask: rgba(0, 0, 0, 0.4); // 遮罩颜色
+
+/* 边框颜色 */
+$cz-border-color: #c8c7cc;
+
+$cz-color-title: #2c405a; // 文章标题颜色
+$cz-color-subtitle: #555; // 二级标题颜色
+$cz-color-paragraph: #3f536e; // 文章段落颜色

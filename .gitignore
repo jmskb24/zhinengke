@@ -1,0 +1,59 @@
+# Local credentials and environment files
+**/.env
+**/.env.*
+!**/.env.example
+
+# Frontend dependencies and generated output
+/admin-web/node_modules/
+/admin-web/dist/
+/miniapp/node_modules/
+/miniapp/dist/
+/miniapp/unpackage/
+/miniapp/.vite/
+/miniapp/.image/
+/agent/apps/admin_frontend/node_modules/
+/agent/apps/admin_frontend/dist/
+/agent/apps/admin_frontend/build/
+
+# Desktop build output and local SDK cache
+/desktop-support/bin/
+/desktop-support/obj/
+/desktop-support/.dotnet/
+/desktop-installer/bin/
+/desktop-installer/obj/
+/desktop-installer/publish/
+/desktop-installer/publish-server/
+
+# Python bytecode and test caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local browser verification profiles and scratch captures
+/edge-debug-verify-*/
+/edge-temp-verify-*/
+/codex.patch
+/edge-dump.txt
+/index-response.html
+/patch-product.txt
+
+# Deployment history and reproducible build output
+/服务器部署包/历史版本/
+/服务器部署包/客户端安装包/
+/服务器部署包/构建产物/
+/开发归档/
+
+# Deployment packages and generated runtime artifacts
+/服务器部署包/
+/deployment/artifacts/
+/deployment/packages/
+/desktop-installer/payload/
+/desktop-support/logs/
+**/var/
+**/*.sqlite
+**/*.sqlite3
+**/*.sqlite-wal
+**/*.sqlite-shm
+**/*.log

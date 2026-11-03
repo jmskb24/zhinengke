@@ -1,0 +1,172 @@
+@use './cz-variable.scss' as *;
+//宽高--》字体--》颜色--》布局--》边框--》阴影--》动态样式
+/*文字==================================*/
+/*文字混入*/
+@mixin cz-text-sm {
+  font-size: $cz-font-size-sm;
+  line-height: $cz-font-lineHeight-sm;
+  color: $cz-text-color;
+  line-height: 1.5;
+}
+@mixin cz-text-base {
+  font-size: $cz-font-size-base;
+  line-height: $cz-font-lineHeight-base;
+  color: $cz-text-color;
+  line-height: 1.5;
+}
+@mixin cz-text-lg {
+  font-size: $cz-font-size-lg;
+  line-height: $cz-font-lineHeight-lg;
+  color: $cz-text-color;
+  line-height: 1.5;
+}
+
+/*标题==================================*/
+/* 一级标题 */
+@mixin cz-title {
+  color: $cz-color-title;
+  font-size: $cz-font-size-title;
+}
+/* 二级标题 */
+@mixin cz-subtitle {
+  color: $cz-color-subtitle;
+  font-size: $cz-font-size-subtitle;
+}
+/* 三级标题 */
+@mixin cz-thirdtitle {
+  color: $cz-color-third;
+  font-size: $cz-font-size-third;
+}
+
+/*表单*/
+@mixin cz-form {
+}
+
+/*弹性布局*/
+@mixin cz-pcFlex {
+  display: flex;
+  justify-content: flex-start;
+}
+@mixin cz-flex2 {
+  flex: 0 0 50%;
+  .cz-flex-item {
+    //正常间距正常
+    margin: calc($cz-spacing-row-base / 2) calc($cz-spacing-col-base / 2);
+    //每行第一个左间距为0
+    &:nth-of-type(2n + 1) {
+      margin: calc($cz-spacing-row-base / 2) $cz-spacing-col-base calc($cz-spacing-row-base / 2) 0;
+    }
+    //每行第二个右间距为0
+    &:nth-of-type(2n) {
+      margin: calc($cz-spacing-row-base / 2) 0 calc($cz-spacing-row-base / 2) $cz-spacing-col-base;
+    }
+  }
+}
+@mixin cz-flex3 {
+  flex: 0 0 33.33%;
+  .cz-flex-item {
+    //正常间距正常
+    margin: calc($cz-spacing-row-base / 2) calc($cz-spacing-col-base / 2);
+    //每行第一个左间距为0
+    &:nth-of-type(3n + 1) {
+      margin: calc($cz-spacing-row-base / 2) $cz-spacing-col-base calc($cz-spacing-row-base / 2) 0;
+    }
+    //每行第三个右间距为0
+    &:nth-of-type(3n) {
+      margin: calc($cz-spacing-row-base / 2) 0 calc($cz-spacing-row-base / 2) $cz-spacing-col-base;
+    }
+  }
+}
+@mixin cz-flex4 {
+  flex: 0 0 25%;
+  .cz-flex-item {
+    //正常间距正常
+    margin: calc($cz-spacing-row-base / 2) calc($cz-spacing-col-base / 2);
+    //每行第一个左间距为0
+    &:nth-of-type(4n + 1) {
+      margin: calc($cz-spacing-row-base / 2) $cz-spacing-col-base calc($cz-spacing-row-base / 2) 0;
+    }
+    //每行第四个右间距为0
+    &:nth-of-type(4n) {
+      margin: calc($cz-spacing-row-base / 2) 0 calc($cz-spacing-row-base / 2) $cz-spacing-col-base;
+    }
+  }
+}
+@mixin cz-flex5 {
+  flex: 0 0 20%;
+  .cz-flex-item {
+    //正常间距正常
+    margin: calc($cz-spacing-row-base / 2) calc($cz-spacing-col-base / 2);
+    //每行第一个左间距为0
+    &:nth-of-type(5n + 1) {
+      margin: calc($cz-spacing-row-base / 2) $cz-spacing-col-base calc($cz-spacing-row-base / 2) 0;
+    }
+    //每行第五个右间距为0
+    &:nth-of-type(5n) {
+      margin: calc($cz-spacing-row-base / 2) 0 calc($cz-spacing-row-base / 2) $cz-spacing-col-base;
+    }
+  }
+}
+
+/*单行居中弹性布局*/
+@mixin cz-flex-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/*间距*/
+@mixin cz-spacing-sm {
+  margin: $cz-spacing-row-sm $cz-spacing-col-sm;
+}
+@mixin cz-spacing-base {
+  margin: $cz-spacing-row-base $cz-spacing-col-base;
+}
+@mixin cz-spacing-lg {
+  margin: $cz-spacing-row-lg $cz-spacing-col-lg;
+}
+
+/* 图片 */
+@mixin cz-img {
+  width: 100%;
+  height: 100%;
+  border-radius: $cz-border-radius-base;
+}
+
+/*文本超出用省略号*/
+@mixin cz-text-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 图片居中铺满 */
+@mixin cz-img-center {
+  width: 100%;
+  height: 100%;
+  border-radius: $cz-border-radius-base;
+  object-fit: cover;
+  object-position: center;
+}
+
+/*按钮==================================*/
+/* 按钮小 */
+@mixin cz-button-sm {
+  padding: $cz-spacing-row-sm $cz-spacing-col-sm;
+  @include cz-text-base;
+  color: $cz-text-color;
+  border-radius: $cz-border-radius-base;
+  border: $cz-boder;
+}
+/* 按钮中 */
+@mixin cz-button-base {
+  padding: $cz-spacing-row-base $cz-spacing-col-base;
+  @include cz-text-base;
+  color: $cz-text-color;
+}
+/* 按钮大 */
+@mixin cz-button-bg {
+  padding: $cz-spacing-row-lg $cz-spacing-col-lg;
+  @include cz-text-base;
+  color: $cz-text-color;
+}
